@@ -1,75 +1,95 @@
-# KuWFi CPE812CAT6 Dark UI Firmware
+# KuWFi CPE812CAT6 dark UI firmware
 
-Custom `mtd5` firmware and responsive dark-mode web UI for the KuWFi CPE812CAT6 LTE CPE router (MediaTek MT7628AN, 580 MHz MIPS 24Kc, 8 MB SPI NOR flash).
+Custom `mtd5` firmware and dark-mode web interface for the KuWFi CPE812CAT6 LTE CPE router (MediaTek MT7628AN, 580 MHz MIPS 24Kc, 8 MB SPI NOR flash).
 
-## Highlights
+## What changed
 
-- **Responsive Dark-Mode UI**: Rebuilt `style.css` and `navigatortab.js` with obsidian surfaces (`#0b0f17`, `#131a26`, `#1b2434`), WCAG-friendly contrast, responsive CSS Grid layout (stacking cleanly on mobile viewports below `880px`), horizontal-scroll pill navigation, and inline SVG status icons.
-- **Trilingual Support**: Full `English`, `简体中文` (`Chinese`), and `Português (BR)` (`PtBR`) language packs with 100% key parity across `share`, `wan`, and `vpn` namespaces (`src/www/js/en.js`, `src/www/js/zhcn.js`, `src/www/js/ptbr.js`).
-- **Exposed Device Controls**:
-  - **Scheduled Daily Reboot (`st_restart.asp`)**: Configure `reboot_enable`, 24-hour schedule (`reboot_start_hour` / `reboot_start_min`), `cool_reboot_enable`, and `reboot_swapsim_enable` independently from immediate manual restarts.
-  - **Cellular Data Quota (`fluxctrl.asp`)**: Monthly usage limits and threshold alerts exposed under `3G/4G WAN`.
-  - **SMS Alerts and Commands (`sms.asp`)**: Alert numbers, status templates, and remote SMS command triggers exposed under `Services`.
-- **Kernel and Binary Preservation**: All Linux kernel executable code, drivers, device nodes, and userland binaries from the stock firmware remain unmodified, except:
-  - Adapting the unused `"French"` language table slot in `bin/httpd` to `"PtBR"` (`js/ptbr.js`).
-  - Updating the default modem startup initialization command in `sbin/rc` from `AT+QCFG="nwscanmode",0,1` (Auto) to `AT+QCFG="nwscanmode",3,1` (LTE-only) so 4G-only lock persists across reboots.
+The web interface in `src/www/style.css` and `src/www/js/navigatortab.js` replaces the original `800px` sliced GIF tables with dark surfaces (`#0b0f17`, `#131a26`, `#1b2434`), readable contrast, and a CSS Grid layout that switches to a single stacked column below `880px`. Navigation tabs scroll horizontally on narrow screens, and status icons render as inline SVG data URIs because `bin/httpd` does not serve standalone `.svg` files.
 
-## Repository Structure
+Language selection now covers `English`, `简体中文` (`Chinese`), and `Português (BR)` (`PtBR`) across `src/www/js/en.js`, `src/www/js/zhcn.js`, and `src/www/js/ptbr.js` with matching keys in `share`, `wan`, and `vpn`. Several controls already supported by the router firmware are exposed in the menus and UI:
+
+- Daily auto-reboot scheduling in `src/www/st_restart.asp` (`reboot_enable`, 24-hour `reboot_start_hour` and `reboot_start_min`, `cool_reboot_enable`, and `reboot_swapsim_enable`), separate from the manual reboot button
+- Monthly cellular data quota tracking and alerts in `src/www/fluxctrl.asp`, enabled under `3G/4G WAN`
+- SMS alerts and remote SMS commands in `src/www/sms.asp`, enabled under `Services`
+
+All Linux kernel code, drivers, device nodes, and userland executables stay identical to the stock image, with two surgical string updates applied at build time:
+
+1. In `bin/httpd`, the unused `"French"` language table slot becomes `"PtBR"` pointing to `js/ptbr.js`.
+2. In `sbin/rc`, the modem startup initialization command `AT+QCFG="nwscanmode",0,1` becomes `AT+QCFG="nwscanmode",3,1` so LTE-only mode persists across reboots.
+
+## Screenshots
+
+Status overview on desktop (`index.asp`):
+
+![Status overview on desktop](docs/images/status-desktop.png)
+
+Scheduled daily reboot controls (`st_restart.asp`):
+
+![Scheduled daily reboot controls](docs/images/scheduled-reboot-desktop.png)
+
+Monthly cellular data quota configuration (`fluxctrl.asp`):
+
+![Monthly cellular data quota settings](docs/images/quota-desktop.png)
+
+Responsive mobile layout at 390px (`index.asp`):
+
+![Responsive status overview on mobile](docs/images/status-mobile.png)
+
+## Repository layout
 
 ```text
 .
 ├── CHANGELOG.md
 ├── README.md
 ├── docs/
-│   ├── BUILD.md          # Image format constraints and build instructions
-│   ├── FLASHING.md       # Safe SSH flashing workflow and U-Boot recovery notes
-│   └── UI-CHANGES.md     # Theme architecture, i18n layout, and modified ASP pages
+│   ├── BUILD.md
+│   ├── FLASHING.md
+│   ├── UI-CHANGES.md
+│   └── images/
+│       ├── quota-desktop.png
+│       ├── scheduled-reboot-desktop.png
+│       ├── status-desktop.png
+│       └── status-mobile.png
 ├── firmware/
 │   ├── SHA256SUMS.txt
 │   ├── original/
 │   │   └── kuwfi-cpe812cat6-stock-mtd5.bin    (7,012,352 bytes)
 │   └── release/
-│       └── kuwfi-cpe812cat6-dark-ui-mtd5.bin  (5,087,601 bytes)
+│       └── kuwfi-cpe812cat6-dark-ui-mtd5.bin  (5,087,209 bytes)
 ├── scripts/
-│   └── build_firmware.py # Repackages /www and updates httpd language slot into mtd5 uImage
-├── src/www/              # Web interface assets (ASP, CSS, JavaScript, images)
+│   └── build_firmware.py
+├── src/www/
 └── tests/
-    ├── mock_router_server.py # Local ASP/EJ preview server for UI verification
+    ├── mock_router_server.py
     ├── test_firmware_build.py
     └── test_i18n_keys.py
 ```
 
-## Quick Start
+## Quick start
 
-### 1. Preview Web UI Locally
-
-Start the built-in mock ASP/EJ server with synthetic sample telemetry:
+Preview the UI locally without router hardware using the mock ASP/EJ server and synthetic telemetry:
 
 ```bash
 python tests/mock_router_server.py --port 18080
 ```
 
-Then open `http://127.0.0.1:18080/index.asp` in your browser.
+Open `http://127.0.0.1:18080/index.asp` in a browser to inspect the interface.
 
-### 2. Run Verification Tests
+Run the verification suite to check three-way translation key parity, JavaScript syntax in Node.js, `httpd` and `rc` string patch lengths, XZ initramfs size bounds (`<= 3,223,160` bytes), and U-Boot `uImage` round-trip extraction:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Validates three-way language key alignment, JavaScript syntax via Node.js, `httpd` language table slot sizing, XZ initramfs size budget (`<= 3,223,160` bytes), and full U-Boot `uImage` round-trip extraction.
-
-### 3. Rebuild Firmware Binary
-
-Requirements: Python 3.10+, Node.js, and 7-Zip (`7z.exe`, configurable via `SEVEN_ZIP_EXE`).
+Rebuild `firmware/release/kuwfi-cpe812cat6-dark-ui-mtd5.bin` (requires Python 3.10+, Node.js, and 7-Zip via `7z.exe` or `SEVEN_ZIP_EXE`):
 
 ```bash
 python scripts/build_firmware.py
 ```
 
-See [docs/BUILD.md](docs/BUILD.md) and [docs/FLASHING.md](docs/FLASHING.md) for container specifications and verified flashing/recovery procedures.
+Read [docs/BUILD.md](docs/BUILD.md) for container format constraints and [docs/FLASHING.md](docs/FLASHING.md) for SSH flashing and U-Boot recovery steps.
 
-## Release Checksums
+## Release checksums
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
