@@ -16,6 +16,7 @@ from scripts.build_firmware import (
     build_firmware,
     parse_cpio_entries,
     patch_httpd_bytes,
+    patch_rc_bytes,
 )
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +39,12 @@ class TestFirmwareBuilder(unittest.TestCase):
         self.assertIn(b"PtBR\x00", patched)
         self.assertIn(b"src=js/ptbr.js>", patched)
         self.assertNotIn(b"js/french.js", patched)
+
+        rc_raw = entries["sbin/rc"]["data"]
+        rc_patched = patch_rc_bytes(rc_raw)
+        self.assertEqual(len(rc_patched), len(rc_raw))
+        self.assertIn(b'AT+QCFG="nwscanmode",3,1\x00', rc_patched)
+        self.assertNotIn(b'AT+QCFG="nwscanmode",0,1\x00', rc_patched)
 
     def test_build_firmware_valid_uimage_and_roundtrip_extract(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,6 +78,8 @@ class TestFirmwareBuilder(unittest.TestCase):
             entries = {e["name"]: e for e in parse_cpio_entries(cpio)}
             self.assertIn("bin/httpd", entries)
             self.assertIn("PtBR\x00", entries["bin/httpd"]["data"].decode("latin1"))
+            self.assertIn("sbin/rc", entries)
+            self.assertIn(b'AT+QCFG="nwscanmode",3,1\x00', entries["sbin/rc"]["data"])
             self.assertIn("www/R3G.cfg", entries)
             self.assertIn("www/index.asp", entries)
             self.assertIn("www/js/ptbr.js", entries)

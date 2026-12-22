@@ -16,6 +16,7 @@ All notable changes to the KuWFi CPE812CAT6 Dark UI custom firmware are document
 - Unified page shell rendering (`RenderHeadShell`, `DisplayMenu`, `DisplayTitle`, `DisplayHelp`, `DisplaySubmit`, `DisplayTail`) inside `src/www/js/navigatortab.js`, and updated custom `DisplayHead()` overrides in `index.asp`, `st_device.asp`, `st_firmware.asp`, `st_restore.asp`, `samba.asp`, and `video.asp`.
 - Replaced legacy blue/white full-screen status tables in `reboot.asp`, `u_success.asp`, and `do_cmd.asp` with dark `.dialog-card` containers.
 - Updated `bin/httpd` language table slot `"French"` to `"PtBR"` (`js/ptbr.js`) at build time without changing executable code sections or binary size.
+- Updated `sbin/rc` modem startup initialization from `AT+QCFG="nwscanmode",0,1` to `AT+QCFG="nwscanmode",3,1` so LTE-only scan lock persists across every reboot.
 - Revised `src/www/js/en.js` strings for clarity, spelling consistency, and UTF-8 correctness, and updated `src/www/js/zhcn.js` for matching key parity.
 
 ### Removed

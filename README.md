@@ -10,7 +10,9 @@ Custom `mtd5` firmware and responsive dark-mode web UI for the KuWFi CPE812CAT6 
   - **Scheduled Daily Reboot (`st_restart.asp`)**: Configure `reboot_enable`, 24-hour schedule (`reboot_start_hour` / `reboot_start_min`), `cool_reboot_enable`, and `reboot_swapsim_enable` independently from immediate manual restarts.
   - **Cellular Data Quota (`fluxctrl.asp`)**: Monthly usage limits and threshold alerts exposed under `3G/4G WAN`.
   - **SMS Alerts and Commands (`sms.asp`)**: Alert numbers, status templates, and remote SMS command triggers exposed under `Services`.
-- **Kernel and Binary Preservation**: All Linux kernel executable code, drivers, device nodes, and userland binaries from the stock firmware remain unmodified, aside from repurposing the unused `"French"` language table entry in `bin/httpd` to `"PtBR"` (`js/ptbr.js`).
+- **Kernel and Binary Preservation**: All Linux kernel executable code, drivers, device nodes, and userland binaries from the stock firmware remain unmodified, except:
+  - Adapting the unused `"French"` language table slot in `bin/httpd` to `"PtBR"` (`js/ptbr.js`).
+  - Updating the default modem startup initialization command in `sbin/rc` from `AT+QCFG="nwscanmode",0,1` (Auto) to `AT+QCFG="nwscanmode",3,1` (LTE-only) so 4G-only lock persists across reboots.
 
 ## Repository Structure
 
@@ -72,4 +74,4 @@ See [docs/BUILD.md](docs/BUILD.md) and [docs/FLASHING.md](docs/FLASHING.md) for 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
 | `firmware/original/kuwfi-cpe812cat6-stock-mtd5.bin` | 7,012,352 | `ae531d40643a1984b8a7294418430324cfec54cd130f144dcf5d337dfcc9944b` |
-| `firmware/release/kuwfi-cpe812cat6-dark-ui-mtd5.bin` | 5,087,601 | `ce6b65d25a4d43da4168061064a650b4a839b0e275f4a83f1a3d753e52375653` |
+| `firmware/release/kuwfi-cpe812cat6-dark-ui-mtd5.bin` | 5,087,209 | `a720e515011e6b8c4d1fb8ff38413be53bc68352b1880d2cabb1b694406916c2` |

@@ -19,6 +19,7 @@ To modernize the interface across all `90+` `.asp` templates without altering ba
 - `src/www/js/zhcn.js`: Synchronized with newly introduced keys (`wan3gpincode`, `navjshelpsms`, `navjshelpst_at`, Wi-Fi mode labels, scheduled reboot fields).
 - `src/www/js/navigatortab.js`: Adds `PtBR` to `#ch_language` and fixes `cPage` fallback in `selectlanguage()`.
 - `/bin/httpd` Language Table: `scripts/build_firmware.py` repurposes the fixed-length `"French"` -> `"js/french.js"` static language entry into `"PtBR"` -> `"js/ptbr.js"` so `nvram set language=PtBR` loads `js/ptbr.js` natively via `<% html_charset(); %>`.
+- `/sbin/rc` Modem Scan Mode: `scripts/build_firmware.py` updates the boot initialization string `AT+QCFG="nwscanmode",0,1` to `AT+QCFG="nwscanmode",3,1` so the LTE-only modem lock persists automatically across scheduled and manual reboots.
 
 ## Exposed Controls and Targeted Page Updates
 

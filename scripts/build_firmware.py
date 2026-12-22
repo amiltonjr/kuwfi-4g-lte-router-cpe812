@@ -33,6 +33,8 @@ _HTTPD_NEW_LANG_BLOCK = (
     b"Turkish\x00<SCRIPT language=JavaScript src=js/turkish.js></SCRIPT>\n"
     b"\x00\x00\x00\x00PtBR\x00\x00\x00\x00<script language=JavaScript src=js/ptbr.js></script>\n\x00\x00\x00"
 )
+_RC_OLD_NWSCANMODE = b'AT+QCFG="nwscanmode",0,1\x00'
+_RC_NEW_NWSCANMODE = b'AT+QCFG="nwscanmode",3,1\x00'
 
 
 def patch_httpd_bytes(raw: bytes) -> bytes:
@@ -42,6 +44,15 @@ def patch_httpd_bytes(raw: bytes) -> bytes:
     if count != 1:
         raise ValueError(f"Expected 1 French language slot in httpd, found {count}")
     return raw.replace(_HTTPD_OLD_LANG_BLOCK, _HTTPD_NEW_LANG_BLOCK, 1)
+
+
+def patch_rc_bytes(raw: bytes) -> bytes:
+    """Set default modem initialization scan mode in /sbin/rc to LTE-only (3,1)."""
+    assert len(_RC_OLD_NWSCANMODE) == len(_RC_NEW_NWSCANMODE)
+    count = raw.count(_RC_OLD_NWSCANMODE)
+    if count != 1:
+        raise ValueError(f"Expected 1 nwscanmode,0,1 entry in sbin/rc, found {count}")
+    return raw.replace(_RC_OLD_NWSCANMODE, _RC_NEW_NWSCANMODE, 1)
 
 
 def parse_cpio_entries(cpio: bytes) -> list[dict]:
@@ -214,6 +225,11 @@ def build_firmware(orig_fw_path: str, www_dir: str, out_fw_path: str) -> dict:
         if nm == "bin/httpd":
             e = dict(e)
             e["data"] = patch_httpd_bytes(e["data"])
+            updated_entries.append(e)
+            continue
+        if nm == "sbin/rc":
+            e = dict(e)
+            e["data"] = patch_rc_bytes(e["data"])
             updated_entries.append(e)
             continue
 

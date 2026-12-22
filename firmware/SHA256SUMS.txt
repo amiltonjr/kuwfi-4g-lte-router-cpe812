@@ -1,2 +1,2 @@
 ae531d40643a1984b8a7294418430324cfec54cd130f144dcf5d337dfcc9944b  *firmware/original/kuwfi-cpe812cat6-stock-mtd5.bin (7012352 bytes)
-ce6b65d25a4d43da4168061064a650b4a839b0e275f4a83f1a3d753e52375653  *firmware/release/kuwfi-cpe812cat6-dark-ui-mtd5.bin (5087601 bytes)
+a720e515011e6b8c4d1fb8ff38413be53bc68352b1880d2cabb1b694406916c2  *firmware/release/kuwfi-cpe812cat6-dark-ui-mtd5.bin (5087209 bytes)
