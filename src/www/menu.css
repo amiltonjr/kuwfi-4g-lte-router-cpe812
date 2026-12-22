@@ -1,0 +1,2 @@
+/* All navigation rules are unified in style.css because ASP templates link style.css directly. */
+@import url("style.css");
